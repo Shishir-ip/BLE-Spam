@@ -1,0 +1,2 @@
+-keep class com.shishirip.blespam.ble.** { *; }
+-dontwarn org.jetbrains.annotations.**

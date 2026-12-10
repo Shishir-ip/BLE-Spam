@@ -1,0 +1,71 @@
+package com.shishirip.blespam.ble
+
+/** Static tables describing vivo / iQOO advertisement identifiers. */
+object VivoData {
+
+    data class Earbud(val modelId: Int, val name: String)
+
+    val earbuds = listOf(
+        Earbud(0, "vivo TWS 1"),
+        Earbud(1, "vivo TWS 1"),
+        Earbud(16, "vivo TWS Neo"),
+        Earbud(17, "vivo TWS Neo"),
+        Earbud(28, "vivo TWS 2"),
+        Earbud(29, "vivo TWS 2"),
+        Earbud(32, "vivo TWS 2e"),
+        Earbud(33, "vivo TWS 2e"),
+        Earbud(48, "vivo TWS Air"),
+        Earbud(49, "vivo TWS Air"),
+        Earbud(60, "vivo TWS 3"),
+        Earbud(61, "vivo TWS 3"),
+        Earbud(64, "vivo TWS 3 Pro"),
+        Earbud(65, "vivo TWS 3 Pro"),
+        Earbud(68, "iQOO TWS Air"),
+        Earbud(69, "iQOO TWS Air"),
+        Earbud(72, "vivo TWS Air Pro"),
+        Earbud(73, "vivo TWS Air Pro"),
+        Earbud(96, "iQOO TWS 1"),
+        Earbud(97, "iQOO TWS 1"),
+        Earbud(98, "iQOO TWS 1"),
+        Earbud(112, "vivo TWS 3e"),
+        Earbud(113, "vivo TWS 3e"),
+        Earbud(120, "vivo TWS 4"),
+        Earbud(121, "vivo TWS 4"),
+        Earbud(128, "vivo TWS 4 Hi-Fi"),
+        Earbud(129, "vivo TWS 4 Hi-Fi"),
+        Earbud(156, "vivo TWS Air3"),
+        Earbud(157, "vivo TWS Air3"),
+        Earbud(158, "vivo TWS Air3"),
+        Earbud(168, "vivo TWS Air3 Pro"),
+        Earbud(169, "vivo TWS Air3 Pro"),
+        Earbud(170, "vivo TWS Air3 Pro"),
+        Earbud(192, "vivo TWS 5"),
+        Earbud(193, "vivo TWS 5"),
+        Earbud(194, "vivo TWS 5"),
+        Earbud(196, "vivo TWS 5 Hi-Fi"),
+        Earbud(197, "vivo TWS 5 Hi-Fi"),
+        Earbud(204, "vivo TWS 5i"),
+        Earbud(205, "vivo TWS 5i"),
+        Earbud(206, "vivo TWS 5i"),
+        Earbud(256, "vivo TWS 5 Pro"),
+        Earbud(257, "vivo TWS 5 Pro"),
+        Earbud(260, "vivo Headphones"),
+        Earbud(261, "vivo Headphones"),
+        Earbud(272, "vivo Buds Clip"),
+        Earbud(273, "vivo Buds Clip"),
+        Earbud(274, "vivo Buds Clip"),
+        Earbud(275, "vivo Buds Clip"),
+        Earbud(276, "vivo Buds Clip"),
+        Earbud(277, "vivo Buds Clip"),
+        Earbud(278, "vivo Buds Clip"),
+    )
+
+    val gamepadNames = listOf(
+        "vivo_a1b2c3",
+        "vivo_3f9a2c",
+        "vivo_00ff11",
+        "iQOO_a1b2c3d",
+        "iQOO_9f8e7d6",
+        "iQOO_iGP2031",
+    )
+}

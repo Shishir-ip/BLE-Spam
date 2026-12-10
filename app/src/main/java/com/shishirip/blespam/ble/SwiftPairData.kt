@@ -1,0 +1,63 @@
+package com.shishirip.blespam.ble
+
+/** Display names used for Microsoft Swift Pair advertisements. */
+object SwiftPairData {
+
+    val deviceNames = listOf(
+        "Windows Protocol", "DLL Missing", "Download Windows 12",
+        "Microsoft Bluetooth Keyboard", "Microsoft Arc Mouse",
+        "Microsoft Surface Ergonomic Keyboard", "Microsoft Surface Precision Mouse",
+        "Microsoft Modern Mobile Mouse", "Microsoft Surface Mobile Mouse",
+        "Microsoft Surface Headphones", "Microsoft Surface Laptop",
+        "Microsoft Surface Pro", "Microsoft Surface Duo",
+        "Microsoft Xbox Wireless Controller", "Microsoft Surface Earbuds",
+        "Microsoft Surface Go", "Microsoft Surface Studio",
+        "Microsoft Surface Book", "Microsoft Surface Hub",
+        "Microsoft Surface Pen", "Microsoft Surface Dial",
+        "Microsoft Surface Slim Pen", "Microsoft Surface Dock",
+        "Microsoft Surface Thunderbolt Dock", "Microsoft Surface Audio",
+        "Free VPN", "Your Mom's PC", "Your Dad's iPhone",
+        "404 Device Not Found", "Blue Screen of Death", "Installing Windows 99...",
+        "Virus.exe", "Trojan Horse", "Neighbor's Wi-Fi", "Pirated Windows",
+        "Keyboard for Cats", "Mouse for Dogs", "Pizza Delivery Drone",
+        "Smart Fridge", "Smart Light Bulb", "RoboVac 3000",
+        "Google Eye", "Apple iPot", "Samsung Smart Toaster",
+        "PlayStation 10", "Xbox Infinite", "Nintendo Switch Pro Max",
+        "AI Calculator", "Time Travel Watch",
+        "Cyber Sock", "USB Breadbox", "Bluetooth Fork",
+        "Wi-Fi Toothbrush", "Quantum Toaster", "Meme Dispenser",
+    )
+
+    val headsetNames = listOf(
+        "Ars3nb HP",
+        "BT Headset",
+        "Stereo HP",
+        "Wireless HP",
+        "Audio HP",
+        "Music HP",
+        "Sound HP",
+        "Bass HP",
+        "BT Audio",
+        "BT Stereo",
+        "Air HP",
+        "Mini HP",
+        "Pro HP",
+        "Ultra HP",
+        "Max HP",
+        "Lite HP",
+        "Neo HP",
+        "Echo HP",
+        "Pulse HP",
+        "Wave HP",
+        "Noise HP",
+        "Clear HP",
+        "Prime HP",
+        "Core HP",
+        "Flex HP",
+        "Zoom HP",
+        "Sync HP",
+        "Nova HP",
+        "Aura HP",
+        "Spark HP",
+    )
+}
