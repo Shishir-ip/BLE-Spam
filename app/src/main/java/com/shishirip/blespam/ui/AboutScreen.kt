@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.shishirip.blespam.BuildConfig
 import com.shishirip.blespam.update.UpdateManager
 import com.shishirip.blespam.update.UpdateState
+import java.util.Locale
 
 @Composable
 fun AboutScreen(
@@ -51,9 +51,7 @@ fun AboutScreen(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .statusBarsPadding(),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -133,12 +131,13 @@ fun AboutScreen(
                         onOpenUrl(UpdateManager.REPO_URL)
                     }
                 )
+                RowDivider()
                 LinkRow(
                     title = "Releases",
-                    detail = "All published builds",
+                    detail = "Latest published build",
                     onClick = {
                         haptics.tap()
-                        onOpenUrl("${UpdateManager.REPO_URL}/releases")
+                        onOpenUrl(UpdateManager.LATEST_RELEASE_PAGE)
                     }
                 )
             }
@@ -233,7 +232,7 @@ private fun UpdatePanel(
                 if (state.sizeBytes > 0) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "${state.sizeBytes / (1024 * 1024)} MB",
+                        text = formatSize(state.sizeBytes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -283,7 +282,7 @@ private fun UpdatePanel(
 
             is UpdateState.Failed -> {
                 Text(
-                    text = "Could not check for updates",
+                    text = state.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -305,6 +304,17 @@ private fun AboutBlock(title: String, content: @Composable () -> Unit) {
         SectionLabel(text = title, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
         OutlinedBlock(modifier = Modifier.fillMaxWidth()) { content() }
     }
+}
+
+@Composable
+private fun RowDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant)
+    )
 }
 
 @Composable
@@ -375,5 +385,14 @@ private fun SecondaryButton(text: String, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onBackground
         )
+    }
+}
+
+private fun formatSize(bytes: Long): String {
+    val megabytes = bytes / (1024f * 1024f)
+    return if (megabytes < 1f) {
+        "${bytes / 1024} KB"
+    } else {
+        String.format(Locale.US, "%.1f MB", megabytes)
     }
 }

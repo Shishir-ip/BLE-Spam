@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,6 +68,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.shishirip.blespam.ble.BleAdvertiser
@@ -195,7 +198,7 @@ private fun AppRoot() {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
-        if (granted.values.any { !it }) haptics.heavy()
+        if (granted.values.any { !it }) haptics.blocked()
     }
     val bluetoothLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -214,12 +217,12 @@ private fun AppRoot() {
         }
         when {
             missing.isNotEmpty() -> {
-                haptics.heavy()
+                haptics.blocked()
                 permissionLauncher.launch(missing.toTypedArray())
             }
 
             !bluetoothEnabled(context) -> {
-                haptics.heavy()
+                haptics.blocked()
                 bluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             }
 
@@ -229,15 +232,16 @@ private fun AppRoot() {
 
     val onToggleMode: (SpamMode) -> Unit = { mode ->
         ensureReady {
-            haptics.heavy()
+            haptics.toggle(mode.id !in activeIds)
             SpamEngine.toggle(mode.id, mode.factory)
         }
     }
 
     val onToggleGroup: (List<SpamMode>) -> Unit = { modes ->
         ensureReady {
-            haptics.heavy()
-            if (modes.any { it.id in activeIds }) {
+            val anyActive = modes.any { it.id in activeIds }
+            haptics.toggle(!anyActive)
+            if (anyActive) {
                 modes.forEach { SpamEngine.stop(it.id) }
             } else {
                 modes.forEach { SpamEngine.start(it.id, it.factory) }
@@ -247,9 +251,36 @@ private fun AppRoot() {
 
     val onToggleDevice: (DeviceOption) -> Unit = { option ->
         ensureReady {
-            haptics.heavy()
+            haptics.toggle(option.id !in activeIds)
             SpamEngine.toggle(option.id, option.factory)
         }
+    }
+
+    var showExitPrompt by remember { mutableStateOf(false) }
+
+    // Back walks one step towards the broadcast screen, and on the broadcast
+    // screen it asks before the app closes.
+    BackHandler {
+        haptics.tap()
+        val current = route
+        when {
+            current is Route.Devices -> route = Route.Home(Tab.SPAM)
+            current is Route.Home && current.tab != Tab.SPAM -> route = Route.Home(Tab.SPAM)
+            else -> showExitPrompt = true
+        }
+    }
+
+    if (showExitPrompt) {
+        ExitPrompt(
+            broadcasting = activeIds.isNotEmpty(),
+            onDismiss = { showExitPrompt = false },
+            onConfirm = {
+                showExitPrompt = false
+                SpamEngine.stopAll()
+                SpamNotification.cancel(context)
+                (context as? Activity)?.finish()
+            }
+        )
     }
 
     BleSpamTheme(dark = dark) {
@@ -258,7 +289,11 @@ private fun AppRoot() {
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+            ) {
                 Box(modifier = Modifier.weight(1f)) {
                     AnimatedContent(
                         targetState = route,
@@ -354,7 +389,8 @@ private fun AppRoot() {
                                                 haptics.confirm()
                                             }.onFailure { error ->
                                                 updateState = UpdateState.Failed(
-                                                    error.message ?: "The download did not finish"
+                                                    title = "Download failed",
+                                                    message = error.message ?: "The download did not finish"
                                                 )
                                             }
                                         }
@@ -447,5 +483,88 @@ private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ExitPrompt(
+    broadcasting: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.background)
+                .border(1.dp, MaterialTheme.colorScheme.onBackground, MaterialTheme.shapes.medium)
+                .padding(20.dp)
+        ) {
+            Text(
+                text = "Close BLE Spam?",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = if (broadcasting) {
+                    "Broadcasting is running. Closing the app stops every mode."
+                } else {
+                    "The app will close. You can reopen it from the launcher at any time."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(20.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DialogButton(
+                    text = "Stay",
+                    filled = false,
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f)
+                )
+                DialogButton(
+                    text = "Close",
+                    filled = true,
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogButton(
+    text: String,
+    filled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = modifier
+            .height(46.dp)
+            .clip(shape)
+            .then(
+                if (filled) {
+                    Modifier.background(MaterialTheme.colorScheme.onBackground)
+                } else {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                }
+            )
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (filled) {
+                MaterialTheme.colorScheme.background
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            }
+        )
     }
 }

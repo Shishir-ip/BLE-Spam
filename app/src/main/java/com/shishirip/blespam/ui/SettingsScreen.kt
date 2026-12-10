@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,9 +44,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .statusBarsPadding(),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -90,7 +87,10 @@ fun SettingsScreen(
                     title = "Haptics",
                     detail = "Vibrate on presses and mode changes",
                     checked = hapticsEnabled,
-                    onToggle = { onHapticsChange(!hapticsEnabled) }
+                    onToggle = {
+                        haptics.toggle(!hapticsEnabled)
+                        onHapticsChange(!hapticsEnabled)
+                    }
                 )
             }
         }
@@ -101,13 +101,19 @@ fun SettingsScreen(
                     title = "Extended advertising",
                     detail = "Use longer payloads when the radio allows it",
                     checked = extendedAdvertising,
-                    onToggle = { onExtendedChange(!extendedAdvertising) }
+                    onToggle = {
+                        haptics.toggle(!extendedAdvertising)
+                        onExtendedChange(!extendedAdvertising)
+                    }
                 )
                 SettingRow(
                     title = "Keep screen on",
                     detail = "Stay awake while the app is open",
                     checked = keepScreenOn,
-                    onToggle = { onKeepScreenOnChange(!keepScreenOn) }
+                    onToggle = {
+                        haptics.toggle(!keepScreenOn)
+                        onKeepScreenOnChange(!keepScreenOn)
+                    }
                 )
             }
         }

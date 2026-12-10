@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -225,7 +226,7 @@ fun ModeRow(
 fun OutlinedBlock(
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val border by animateColorAsState(
         targetValue = if (highlighted) {
@@ -236,7 +237,7 @@ fun OutlinedBlock(
         animationSpec = tween(320, easing = FastOutSlowInEasing),
         label = "block-border"
     )
-    Box(
+    Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .border(1.dp, border, MaterialTheme.shapes.medium)

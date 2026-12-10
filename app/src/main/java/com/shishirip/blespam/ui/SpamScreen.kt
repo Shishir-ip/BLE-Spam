@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shishirip.blespam.ble.Catalog
@@ -142,20 +143,28 @@ private fun HeroCard(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(Modifier.weight(1f))
-                StepperButton(icon = { Icon(Icons.Default.Remove, contentDescription = "Decrease", modifier = Modifier.size(18.dp)) }) {
-                    haptics.tick()
-                    onIntervalChange(intervalMs - 5)
-                }
+                StepperButton(
+                    icon = Icons.Default.Remove,
+                    description = "Decrease interval",
+                    onClick = {
+                        haptics.tick()
+                        onIntervalChange(intervalMs - 5)
+                    }
+                )
                 Text(
                     text = "$intervalMs ms",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 14.dp)
                 )
-                StepperButton(icon = { Icon(Icons.Default.Add, contentDescription = "Increase", modifier = Modifier.size(18.dp)) }) {
-                    haptics.tick()
-                    onIntervalChange(intervalMs + 5)
-                }
+                StepperButton(
+                    icon = Icons.Default.Add,
+                    description = "Increase interval",
+                    onClick = {
+                        haptics.tick()
+                        onIntervalChange(intervalMs + 5)
+                    }
+                )
             }
 
             Slider(
@@ -190,7 +199,7 @@ private fun HeroCard(
                             .clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.onBackground)
                             .clickable {
-                                haptics.heavy()
+                                haptics.tap()
                                 onStopAll()
                             },
                         contentAlignment = Alignment.Center
@@ -240,16 +249,21 @@ private fun StatusPill(live: Boolean, count: Int) {
 }
 
 @Composable
-private fun StepperButton(icon: @Composable () -> Unit, onClick: () -> Unit) {
+private fun StepperButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(36.dp)
             .clip(CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f), CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        icon()
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
