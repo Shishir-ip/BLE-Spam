@@ -375,16 +375,3 @@ private fun EverythingCard(active: Boolean, onToggle: () -> Unit) {
 }
 
 private fun formatCount(value: Long): String = String.format("%,d", value)
-
-@Composable
-internal fun EmptyHint(text: String, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}

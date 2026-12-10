@@ -123,16 +123,18 @@ fun SignalWave(active: Boolean, modifier: Modifier = Modifier, bars: Int = 28) {
 fun MonoSwitch(
     checked: Boolean,
     modifier: Modifier = Modifier,
-    activeColor: Color = MaterialTheme.colorScheme.onBackground,
-    inactiveColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    activeTrackColor: Color = MaterialTheme.colorScheme.onBackground,
+    activeThumbColor: Color = MaterialTheme.colorScheme.background,
+    inactiveThumbColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    borderColor: Color = MaterialTheme.colorScheme.onBackground
 ) {
     val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "switch-progress"
     )
-    val track = lerp(Color.Transparent, activeColor, progress)
-    val thumb = lerp(inactiveColor, MaterialTheme.colorScheme.background, progress)
+    val track = lerp(Color.Transparent, activeTrackColor, progress)
+    val thumb = lerp(inactiveThumbColor, activeThumbColor, progress)
 
     Box(
         modifier = modifier
@@ -140,7 +142,7 @@ fun MonoSwitch(
             .height(26.dp)
             .clip(CircleShape)
             .background(track)
-            .border(1.dp, activeColor.copy(alpha = 0.9f), CircleShape)
+            .border(1.dp, borderColor, CircleShape)
     ) {
         Box(
             modifier = Modifier
@@ -208,7 +210,13 @@ fun ModeRow(
         if (active) {
             LiveDot(color = content, modifier = Modifier.padding(end = 10.dp))
         }
-        MonoSwitch(checked = active, activeColor = content)
+        MonoSwitch(
+            checked = active,
+            activeTrackColor = content,
+            activeThumbColor = MaterialTheme.colorScheme.onBackground,
+            inactiveThumbColor = content.copy(alpha = 0.45f),
+            borderColor = content
+        )
     }
 }
 
