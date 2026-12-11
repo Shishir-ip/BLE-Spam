@@ -125,7 +125,9 @@ object Catalog {
             Platform.ANDROID,
             listOf(
                 SpamMode("android.fastpair", "Fast Pair", "Google Fast Pair notifications") { context ->
-                    PoolSpammer(context, FastPairData.models.map { Payloads.fastPair(it) })
+                    // Fast Pair seekers only read legacy advertisements, so this
+                    // pool must never be sent as an extended advertising set.
+                    PoolSpammer(context, FastPairData.models.map { Payloads.fastPair(it) }, legacyOnly = true)
                 }
             )
         ),
@@ -178,10 +180,10 @@ object Catalog {
         val prepared: List<AdvertiseData> = buildList {
             addAll(SamsungData.watches.map { Payloads.samsungWatch(it) })
             addAll(SamsungData.earbuds.map { Payloads.samsungEarbuds(it) })
-            addAll(FastPairData.models.map { Payloads.fastPair(it) })
             addAll(SwiftPairData.deviceNames.map { Payloads.swiftPairDevice(it, extended) })
             addAll(SwiftPairData.headsetNames.map { Payloads.swiftPairHeadset(it, extended) })
         }
+        val legacy: List<AdvertiseData> = FastPairData.models.map { Payloads.fastPair(it) }
         val generated: MutableList<() -> AdvertiseData> = mutableListOf()
         AppleData.hardware.forEach { hardware ->
             generated.add({ Payloads.appleProximityPair(hardware) })
@@ -198,7 +200,7 @@ object Catalog {
             generated.add({ Payloads.appleNearbyInfo(service) })
         }
         generated.add({ Payloads.xiaomiQuickConnect() })
-        EverythingSpammer(context, prepared, generated)
+        EverythingSpammer(context, prepared, generated, legacy)
     }
 
     fun modesFor(platform: Platform): List<SpamMode> =
@@ -312,7 +314,7 @@ object Catalog {
                 "Fast Pair models",
                 FastPairData.models.map { model ->
                     DeviceOption("android.fastpair.${model.id}", model.name, model.id) { context ->
-                        PoolSpammer(context, listOf(Payloads.fastPair(model)))
+                        PoolSpammer(context, listOf(Payloads.fastPair(model)), legacyOnly = true)
                     }
                 }
             )

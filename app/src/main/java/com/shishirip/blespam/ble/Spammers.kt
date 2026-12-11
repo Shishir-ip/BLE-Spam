@@ -197,25 +197,27 @@ class NameRotationSpammer(
 }
 
 /**
- * Mixes every payload this app knows about, alternating between the prepared
- * pools and the ones that have to be rebuilt for each packet.
+ * Mixes every payload this app knows about.
+ *
+ * [legacy] holds payloads that scanners only pick up from a legacy
+ * advertisement; everything else may use extended advertising when available.
  */
 class EverythingSpammer(
     context: Context,
     private val prepared: List<AdvertiseData>,
-    private val generated: List<() -> AdvertiseData>
+    private val generated: List<() -> AdvertiseData>,
+    private val legacy: List<AdvertiseData> = emptyList()
 ) : BaseSpammer(context) {
 
     override suspend fun run(advertiser: BleAdvertiser) {
-        if (prepared.isEmpty() && generated.isEmpty()) return
+        val defaultCount = prepared.size + legacy.size
+        if (defaultCount == 0 && generated.isEmpty()) return
         while (running) {
-            val data = when {
-                generated.isEmpty() -> prepared.random()
-                prepared.isEmpty() -> generated.random().invoke()
-                nextInt(2) == 0 -> prepared.random()
-                else -> generated.random().invoke()
+            when (val pick = nextInt(defaultCount + generated.size)) {
+                in legacy.indices -> advertiser.advertise(legacy[pick], legacyOnly = true)
+                in legacy.size until defaultCount -> advertiser.advertise(prepared[pick - legacy.size])
+                else -> advertiser.advertise(generated[pick - defaultCount].invoke())
             }
-            advertiser.advertise(data)
             delay(SpamEngine.nextDelay(jitter = true))
             advertiser.stop()
         }

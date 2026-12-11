@@ -279,6 +279,9 @@ private fun PlatformCard(
 ) {
     val activeInCard = group.modes.count { it.id in activeIds }
     val anyActive = activeInCard > 0
+    // The "All" row is only lit once every mode in the card is running, so
+    // switching a single mode on never makes it look like the whole group is on.
+    val allActive = activeInCard == group.modes.size
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(240, easing = FastOutSlowInEasing),
@@ -335,8 +338,8 @@ private fun PlatformCard(
                 ) {
                     ModeRow(
                         title = "All ${group.platform.title}",
-                        detail = if (anyActive) "Stop every mode" else "Start every mode",
-                        active = anyActive,
+                        detail = if (allActive) "Stop every mode" else "Start every mode",
+                        active = allActive,
                         onToggle = onToggleGroup
                     )
                     group.modes.forEach { mode ->

@@ -239,9 +239,11 @@ private fun AppRoot() {
 
     val onToggleGroup: (List<SpamMode>) -> Unit = { modes ->
         ensureReady {
-            val anyActive = modes.any { it.id in activeIds }
-            haptics.toggle(!anyActive)
-            if (anyActive) {
+            // Only a fully running group counts as "on", so a partly running
+            // group still starts the rest instead of switching everything off.
+            val allActive = modes.all { it.id in activeIds }
+            haptics.toggle(!allActive)
+            if (allActive) {
                 modes.forEach { SpamEngine.stop(it.id) }
             } else {
                 modes.forEach { SpamEngine.start(it.id, it.factory) }
